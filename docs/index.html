@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bekal Benchmark Demo</title>
+<title>Form Builder Benchmark Demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
@@ -77,6 +77,30 @@ th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;le
 .hint{color:var(--muted);font-size:12.5px;margin:8px 0 0}
 .done-card{text-align:center;padding:20px 8px}
 .done-card h2{margin-bottom:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font:600 14px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer;text-decoration:none}
+.tab[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.toprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.notes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.res{display:flex;flex-direction:column;gap:16px}
+.res h2{font:600 22px/1.2 var(--f-display);margin:0 0 6px;text-wrap:balance}
+.res h3{font:600 17px/1.25 var(--f-display);margin:0 0 6px}
+.res p{margin:0 0 8px;max-width:75ch}
+.res ul,.res ol{margin:0;padding-left:20px}
+.res li{margin-bottom:4px}
+.big{font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column;min-width:0}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;border-bottom:1px solid var(--line)}
+.card .in{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13.5px}
+.card dt{color:var(--muted)}
+.card dd{margin:0}
+.mean{background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.src{font-size:12.5px;color:var(--muted)}
+.src a{color:var(--accent)}
+.hyp{border-left:3px solid var(--gate);padding:2px 0 2px 10px}
 </style>
 </head>
 <body>
@@ -84,13 +108,19 @@ th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;le
 <div class="wrap">
   <header>
     <div>
-      <h1>Benchmarking with AI agents: try the flow</h1>
-      <p class="sub">A research agent benchmarks competitors for <b>Bekal</b>, a weekly healthy-lunch subscription. You play the research lead: read what the agent produced, answer its questions, and approve each gate.</p>
+      <h1>Benchmarking with AI agents: a worked example</h1>
+      <p class="sub">A team is planning <b>Isian</b>, an online form builder for Indonesian small businesses. A research agent benchmarks three real competitors from their public pages: <b>Google Forms</b>, <b>Typeform</b> and <b>Tally</b>. Run the flow as the research lead, or jump straight to the results.</p>
     </div>
-    <span class="tag">Fictional data</span><a class="back" href="https://github.com/sarahshafiran/ai-competitive-benchmarking">How it works →</a>
   </header>
+  <div class="toprow">
+    <nav class="tabs" aria-label="Views">
+      <a class="tab" href="#flow" id="t-flow">1 · Run the flow</a>
+      <a class="tab" href="#results" id="t-results">2 · See the results</a>
+    </nav>
+    <div class="notes"><span class="tag">Isian is fictional · competitor data is real, checked 1 Dec 2026</span><a class="back" href="https://github.com/sarahshafiran/ai-competitive-benchmarking">How the method works →</a></div>
+  </div>
 
-  <div class="grid">
+  <div class="grid" id="flowview">
     <nav class="box rail" aria-label="Benchmark steps">
       <p class="label">The flow</p>
       <ol id="rail"></ol>
@@ -98,6 +128,99 @@ th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;le
     <main class="box work" id="work" aria-live="polite"></main>
     <aside class="box decide" id="decide" aria-label="Your decision"></aside>
   </div>
+
+  <main class="res" id="resview" hidden>
+    <section class="box">
+      <p class="label">Benchmark report · executive summary</p>
+      <h2>Free is the norm. Isian should win on local payments and WhatsApp, not on price.</h2>
+      <ul class="big">
+        <li>Two of the three competitors are free for unlimited or very generous use: Google Forms (with a Google account) and Tally (unlimited forms and submissions under fair use).</li>
+        <li>Paid tiers are priced in US dollars, from US$24 a month (Tally Pro, monthly) to US$91 a month (Typeform Business, billed yearly).</li>
+        <li>Typeform limits responses per plan (100 a month on Basic). Tally does not on its free plan.</li>
+        <li>Recommendation: <b>Go, with conditions.</b> Do not compete on a cheaper form builder. Test whether small businesses pay for Rupiah pricing, local payment methods and WhatsApp confirmations inside forms.</li>
+      </ul>
+    </section>
+
+    <section class="box">
+      <h3>Comparison</h3>
+      <p class="src">Every cell carries its evidence: <span class="ev ok">Verified</span> from the vendor's own public page · <span class="ev in">Inferred</span> from related facts · <span class="ev nv">Not verified</span> could not be checked from public pages.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Dimension</th><th>Google Forms</th><th>Typeform</th><th>Tally</th></tr></thead>
+        <tbody>
+          <tr><td>Free plan</td><td>Free with a Google account <span class="ev ok">Verified</span></td><td>Free plan, limited <span class="ev ok">Verified</span></td><td>Unlimited forms and submissions (fair use) <span class="ev ok">Verified</span></td></tr>
+          <tr><td>Entry paid price</td><td>Bundled in Google Workspace plans <span class="ev nv">Not verified</span></td><td>US$28 / month, billed yearly (Basic) <span class="ev ok">Verified</span></td><td>US$24 / month, billed monthly (Pro) <span class="ev ok">Verified</span></td></tr>
+          <tr><td>Response limits</td><td>None stated on the product page <span class="ev nv">Not verified</span></td><td>100 a month on Basic, 1,000 on Plus, 10,000 on Business <span class="ev ok">Verified</span></td><td>Unlimited on the free plan (fair use) <span class="ev ok">Verified</span></td></tr>
+          <tr><td>Payments in forms</td><td>Not shown on the product page <span class="ev nv">Not verified</span></td><td>"Accept payments" in the plan features <span class="ev ok">Verified</span></td><td>"Collect payments" on the free plan <span class="ev ok">Verified</span></td></tr>
+          <tr><td>Logic and calculations</td><td>Custom flows and quizzes <span class="ev ok">Verified</span></td><td>Conditional logic, scores and calculations <span class="ev ok">Verified</span></td><td>Conditional logic and calculations, free <span class="ev ok">Verified</span></td></tr>
+          <tr><td>Remove branding</td><td>No vendor branding to remove <span class="ev in">Inferred</span></td><td>From the Plus plan <span class="ev ok">Verified</span></td><td>From the Pro plan <span class="ev ok">Verified</span></td></tr>
+          <tr><td>Bahasa Indonesia</td><td>Product page offered in Bahasa Indonesia <span class="ev ok">Verified</span></td><td>"Create forms in multiple languages" listed <span class="ev ok">Verified</span></td><td>"45+ languages and RTL support" <span class="ev ok">Verified</span></td></tr>
+          <tr><td>Local payment methods (QRIS, e-wallets)</td><td colspan="3"><span class="ev nv">Not verified</span> No vendor page mentions them. Marked as the key question for user interviews.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h3 style="margin:0 0 10px">Competitor profiles</h3>
+      <div class="cards">
+        <article class="card">
+          <img src="shots/google-forms.png" alt="Google Forms product page" loading="lazy">
+          <div class="in">
+            <h3>Google Forms</h3>
+            <dl><dt>Model</dt><dd>Free tool inside the Google ecosystem</dd><dt>Strength</dt><dd>Already familiar; responses flow into Google Sheets</dd><dt>Gap</dt><dd>Plain look; no payments shown on its page</dd></dl>
+            <div class="mean"><b>For Isian:</b> the default every small business already knows. Isian must be clearly better at something Google Forms does not do.</div>
+            <p class="src">Source: <a href="https://workspace.google.com/products/forms/" target="_blank" rel="noopener">workspace.google.com/products/forms</a>, 1 Dec 2026</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="shots/typeform-pricing.png" alt="Typeform pricing page" loading="lazy">
+          <div class="in">
+            <h3>Typeform</h3>
+            <dl><dt>Model</dt><dd>Tiered subscription with response limits</dd><dt>Strength</dt><dd>Polished one-question-at-a-time forms, AI form creation, 500+ integrations via Zapier</dd><dt>Gap</dt><dd>100 responses a month on Basic; USD pricing</dd></dl>
+            <div class="mean"><b>For Isian:</b> sets the bar for design. Its response caps are a pain point for businesses with many customers.</div>
+            <p class="src">Source: <a href="https://www.typeform.com/pricing/" target="_blank" rel="noopener">typeform.com/pricing</a>, 1 Dec 2026</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="shots/tally-pricing.png" alt="Tally pricing page" loading="lazy">
+          <div class="in">
+            <h3>Tally</h3>
+            <dl><dt>Model</dt><dd>Generous free plan; Pro and Business for teams</dd><dt>Strength</dt><dd>Unlimited submissions, payments, signatures and logic, all free</dd><dt>Gap</dt><dd>Branding removal needs Pro (US$24 a month)</dd></dl>
+            <div class="mean"><b>For Isian:</b> the hardest competitor. Matching its free plan on features is the entry ticket, not a differentiator.</div>
+            <p class="src">Source: <a href="https://tally.so/pricing" target="_blank" rel="noopener">tally.so/pricing</a>, 1 Dec 2026</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="box">
+      <h3>Insights and opportunities</h3>
+      <ol>
+        <li><b>Parity, not difference:</b> unlimited forms, logic and file uploads are free elsewhere. Isian needs them, but they will not win customers.</li>
+        <li><b>Price in Rupiah:</b> every paid tier is in US dollars. A Rupiah price is simple to offer and easy for small businesses to understand.</li>
+        <li><b>Local payments and WhatsApp are open:</b> no competitor page mentions QRIS, e-wallets or WhatsApp confirmations. These fit how Indonesian small businesses sell.</li>
+      </ol>
+    </section>
+
+    <section class="box">
+      <h3>Recommendation: Go, with conditions</h3>
+      <p>Launch Isian only if user research confirms the opportunity. Hypotheses to test with 10 to 15 small-business owners:</p>
+      <ul>
+        <li class="hyp">They would pay a monthly Rupiah price for forms that take QRIS and e-wallet payments.</li>
+        <li class="hyp">A WhatsApp confirmation to the buyer after submitting is worth paying for.</li>
+        <li class="hyp">They have tried Google Forms or Tally and stopped because of payments, not because of design.</li>
+      </ul>
+    </section>
+
+    <section class="box">
+      <h3>Limits of this benchmark</h3>
+      <ul>
+        <li>Only public pages were used. Rows marked <span class="ev nv">Not verified</span> are open questions, not findings.</li>
+        <li>Prices change; all figures were read on 1 December 2026.</li>
+        <li>UX was judged from public pages only, not from a full sign-up and test form.</li>
+        <li>Isian is a fictional product used to show the method.</li>
+      </ul>
+    </section>
+  </main>
 </div>
 
 <script>
@@ -110,78 +233,84 @@ const STEPS = [
   { name: "Language pass", gate: "You approve the final version" }
 ];
 let step = 0, revised = false, busy = false, answers = {};
-
 const ev = (k, t) => `<span class="ev ${k}">${t}</span>`;
-const shots = (...n) => `<div class="shot">${n.map(x => `<span>screenshot: ${x}</span>`).join("")}</div>`;
 
 function work(i) {
-  if (i === 0) return `<h2>Benchmark brief: should Bekal launch in Q2?</h2><p class="who">Drafted by the research agent from your request</p>
-    <ul><li><b>Decision:</b> launch Bekal in Q2 or not, and the starting price per meal.</li>
-    <li><b>Competitors:</b> Alpha Meals, Beta Bites, Gamma Kitchen, plus the status quo: lunch ordered from WhatsApp catering groups.</li>
-    <li><b>Framework:</b> business model, pricing, ordering flow, personalisation, delivery reliability, and what each means for Bekal.</li>
-    <li><b>Evidence rule:</b> every finding is labelled ${ev("ok","Verified")} ${ev("in","Inferred")} or ${ev("nv","Not verifiable")}. A dimension with more than half unverifiable criteria gets no score.</li>
-    <li><b>Standard:</b> match the depth of a professional market research report.</li></ul>`;
-  if (i === 1) return `<h2>Pilot profile: Alpha Meals ${revised ? "(v2)" : "(v1)"}</h2><p class="who">Research agent · one brand, end to end</p>
-    ${shots("pricing page", "menu filters", "checkout, 4 screens")}
+  if (i === 0) return `<h2>Benchmark brief: should we build Isian?</h2><p class="who">Drafted by the research agent from your request</p>
+    <ul><li><b>Decision:</b> build Isian, an online form builder for Indonesian small businesses, or not, and how to position it.</li>
+    <li><b>Competitors:</b> Google Forms, Typeform and Tally, the three tools small businesses mention most.</li>
+    <li><b>Framework:</b> free plan, entry price, response limits, payments in forms, logic, branding, language support, and what each means for Isian.</li>
+    <li><b>Evidence rule:</b> every finding is labelled ${ev("ok","Verified")} ${ev("in","Inferred")} or ${ev("nv","Not verified")}. Only the vendors' own public pages count as verified.</li>
+    <li><b>Standard:</b> the depth of a professional product benchmark, with screenshots.</li></ul>`;
+  if (i === 1) return `<h2>Pilot profile: Typeform ${revised ? "(v2)" : "(v1)"}</h2><p class="who">Research agent · one brand, end to end</p>
+    <img src="shots/typeform-pricing.png" alt="Typeform pricing page, captured 1 Dec 2026" style="width:100%;border:1px solid var(--line);border-radius:8px;margin:2px 0 12px">
     <div class="tbl"><table><thead><tr><th>Attribute</th><th>Finding</th><th>Evidence</th></tr></thead><tbody>
-    <tr><td>Business model</td><td>Weekly subscription, 5 or 10 meals</td><td>${ev("ok","Verified")}</td></tr>
-    <tr><td>Pricing</td><td>Rp45,000 to Rp55,000 per meal</td><td>${ev("ok","Verified")}</td></tr>
-    <tr><td>Ordering flow</td><td>4 screens from menu to payment; browsing needs no account</td><td>${ev("ok","Verified")}</td></tr>
-    <tr><td>Personalisation</td><td>Calorie and allergy filters; no plan built around a personal goal</td><td>${ev("ok","Verified")}</td></tr>
-    <tr><td>Delivery reliability</td><td class="${revised ? "changed" : ""}">${revised ? "Claims \"on time or free\"; no public data to check it" : "Reliable, almost always on time"}</td><td>${revised ? ev("nv","Not verifiable") : ev("bad","No source")}</td></tr>
-    <tr><td>What it means for Bekal</td><td>The price anchor is set; goal-based meal plans are an open gap</td><td>${ev("in","Insight")}</td></tr>
+    <tr><td>Entry price</td><td>US$28 a month, billed yearly (Basic)</td><td>${ev("ok","Verified")}</td></tr>
+    <tr><td>Response limits</td><td>100 a month on Basic, 1,000 on Plus, 10,000 on Business</td><td>${ev("ok","Verified")}</td></tr>
+    <tr><td>Payments in forms</td><td>"Accept payments" in the plan features</td><td>${ev("ok","Verified")}</td></tr>
+    <tr><td>Local payment methods</td><td class="${revised ? "changed" : ""}">${revised ? "No mention of QRIS or e-wallets on the public pages" : "Supports Indonesian payment methods"}</td><td>${revised ? ev("nv","Not verified") : ev("bad","No source")}</td></tr>
+    <tr><td>What it means for Isian</td><td>Sets the design bar; response caps hurt businesses with many customers</td><td>${ev("in","Insight")}</td></tr>
     </tbody></table></div>
-    ${revised ? `<p class="hint">Changed after your review: the reliability claim had no source, so it is now marked not verifiable. Every later profile follows the same rule.</p>` : ""}`;
-  if (i === 2) return `<h2>All brands profiled</h2><p class="who">Research agent · one task per brand, run one at a time</p>
-    <div class="tbl"><table><thead><tr><th></th><th>Alpha Meals</th><th>Beta Bites</th><th>Gamma Kitchen</th><th>WhatsApp catering</th></tr></thead><tbody>
-    <tr><td>Price per meal</td><td>Rp45k to 55k</td><td>Rp38k to 42k</td><td>${ev("nv","Not published")}</td><td>Rp25k to 35k</td></tr>
-    <tr><td>Ordering flow</td><td>Strong</td><td>Average</td><td>Strong</td><td>Weak (manual chat)</td></tr>
-    <tr><td>Personalisation</td><td>Average</td><td>Weak</td><td>Strong</td><td>None</td></tr>
-    <tr><td>Delivery reliability</td><td>${ev("nv","Not verifiable")}</td><td>${ev("nv","Not verifiable")}</td><td>${ev("nv","Not verifiable")}</td><td>Varies</td></tr>
+    ${revised ? `<p class="hint">Changed after your review: the claim about Indonesian payment methods had no source, so it is now "Not verified". Every later profile follows the same rule.</p>` : ""}`;
+  if (i === 2) return `<h2>All three brands profiled</h2><p class="who">Research agent · one task per brand, run one at a time</p>
+    <div class="tbl"><table><thead><tr><th></th><th>Google Forms</th><th>Typeform</th><th>Tally</th></tr></thead><tbody>
+    <tr><td>Free plan</td><td>Free with a Google account</td><td>Limited</td><td>Unlimited (fair use)</td></tr>
+    <tr><td>Entry paid price</td><td>${ev("nv","Not verified")}</td><td>US$28 / mo, yearly</td><td>US$24 / mo, monthly</td></tr>
+    <tr><td>Payments in forms</td><td>${ev("nv","Not verified")}</td><td>Yes</td><td>Yes, free</td></tr>
+    <tr><td>Local payment methods</td><td>${ev("nv","Not verified")}</td><td>${ev("nv","Not verified")}</td><td>${ev("nv","Not verified")}</td></tr>
     </tbody></table></div>
-    <p>Delivery reliability gets no score: more than half of its criteria could not be checked from public data. The report says so instead of guessing.</p>`;
+    <p>No vendor page mentions local payment methods, so that row gets no score. It becomes a question for user interviews.</p>`;
   if (i === 3) return `<h2>Proposed storyline</h2><p class="who">Research agent · before any slide is made</p>
-    <ol><li>Office workers already pay Rp25k to 55k per meal. Price is not the barrier; effort is.</li>
-    <li>Everyone sells menus. Nobody plans meals around a personal goal.</li>
-    <li>Bekal can win with goal-based plans at Rp42k to 48k per meal.</li>
-    <li>Risk: delivery reliability is unproven for everyone, so test it in one pilot area first.</li></ol>
-    <p class="hint">The deck will follow these four points, one section each, with the evidence from the profiles.</p>`;
+    <ol><li>Free is the norm: Google Forms and Tally cost nothing for most small businesses.</li>
+    <li>Paid tiers are in US dollars, from US$24 a month (Tally Pro) to US$91 a month (Typeform Business, billed yearly).</li>
+    <li>Nobody shows local payments or WhatsApp confirmations. That is the opening.</li>
+    <li>Recommendation: Go, with conditions. Test willingness to pay for local payments before building.</li></ol>`;
   if (i === 4) return `<h2>Report and deck ready</h2><p class="who">Research agent · built from the approved storyline</p>
-    ${shots("deck: 14 slides", "report: 9 pages", "evidence log")}
-    <p>Each section opens with its claim, then the screenshots and sources that support it. Unverifiable findings are listed in a limits section at the end.</p>`;
-  return `<h2>Language pass done</h2><p class="who">Humanizer agent · Bahasa Indonesia</p>
+    <p>The report follows the four storyline points, with the three screenshots, the comparison table, insights, the recommendation and its limits.</p>
+    <p><button class="btn" id="peek">Preview the report</button></p>`;
+  return `<h2>Language pass done</h2><p class="who">Humanizer agent · for the Bahasa Indonesia version</p>
     <div class="tbl"><table><thead><tr><th>Before</th><th>After</th></tr></thead><tbody>
-    <tr><td>"Dalam rangka meningkatkan efisiensi, Bekal dapat melakukan implementasi rencana makan berbasis tujuan."</td><td>"Bekal bisa menang dengan rencana makan yang disusun sesuai tujuan tiap orang."</td></tr>
-    <tr><td>"Hal ini menunjukkan bahwa harga bukan merupakan suatu hambatan utama."</td><td>"Artinya, harga bukan penghalang utama."</td></tr>
+    <tr><td>"Dalam rangka meningkatkan daya saing, Isian dapat melakukan implementasi fitur pembayaran lokal."</td><td>"Isian bisa unggul lewat pembayaran lokal seperti QRIS."</td></tr>
+    <tr><td>"Hal ini menunjukkan bahwa harga bukan merupakan suatu faktor pembeda."</td><td>"Artinya, harga murah tidak akan membedakan Isian."</td></tr>
     </tbody></table></div>`;
 }
 
 const DECIDE = [
-  { sum: ["Brief drafted for the Q2 launch decision.", "3 competitors plus the status quo.", "Evidence labels and the no-score rule are set."],
-    qs: [{ q: "Include the WhatsApp catering groups as the status quo?", o: ["Yes", "No"] }] },
-  { sum: ["Alpha Meals profiled with 3 screenshots.", "Price anchor: Rp45k to 55k per meal.", "Gap found: no goal-based meal plans."],
+  { sum: ["Brief drafted for the build-or-not decision.", "3 real competitors, public pages only.", "Evidence labels are set."],
+    qs: [{ q: "Is the framework complete for this decision?", o: ["Yes", "Add a dimension"] }] },
+  { sum: ["Typeform profiled with a real screenshot.", "Entry price US$28 a month, billed yearly.", "Response caps found on every paid plan."],
     qs: [{ q: "Does this pilot meet the standard for the other brands?", o: ["Yes", "Not yet"] }], changes: true },
-  { sum: ["Beta Bites, Gamma Kitchen and WhatsApp catering profiled, one at a time.", "Gamma Kitchen does not publish prices.", "Delivery reliability is not scored."],
-    qs: [{ q: "Gamma Kitchen's price: estimate it from third-party listings, or leave it as not published?", o: ["Estimate and mark it", "Leave it"] }] },
-  { sum: ["Four-point storyline proposed.", "Main message: win on goal-based plans, not price.", "One risk to test before launch."],
-    qs: [{ q: "Approve this storyline before I build the deck?", o: ["Approve", "Change point 3"] }] },
-  { sum: ["Deck and report built from the storyline.", "Sent to the Humanizer agent for the language pass."], qs: [], auto: true },
-  { sum: ["Indonesian text rewritten to read naturally.", "Meaning and numbers unchanged."],
+  { sum: ["Google Forms and Tally profiled, one at a time.", "Google Forms' paid price is bundled in Workspace: not verified.", "Local payments: not verified for all three."],
+    qs: [{ q: "Google Forms' price: look up Workspace pricing, or leave it as bundled?", o: ["Leave it as bundled", "Look it up"] }] },
+  { sum: ["Four-point storyline proposed.", "Main message: win on local payments, not on price.", "Recommendation: Go, with conditions."],
+    qs: [{ q: "Approve this storyline before I build the report?", o: ["Approve", "Change point 4"] }] },
+  { sum: ["Report and deck built from the storyline.", "Sent to the Humanizer agent for the Bahasa Indonesia version."], qs: [], auto: true },
+  { sum: ["Bahasa Indonesia text rewritten to read naturally.", "Meaning and numbers unchanged."],
     qs: [{ q: "Approve the final version?", o: ["Approve", "One more pass"] }] }
 ];
+
+function showView() {
+  const res = location.hash === "#results";
+  document.getElementById("flowview").hidden = res;
+  document.getElementById("resview").hidden = !res;
+  document.getElementById("t-flow").setAttribute("aria-current", res ? "false" : "page");
+  document.getElementById("t-results").setAttribute("aria-current", res ? "page" : "false");
+}
+addEventListener("hashchange", () => { showView(); scrollTo(0, 0); });
 
 function render() {
   document.getElementById("rail").innerHTML = STEPS.map((s, i) => `<li class="${i < step ? "done" : i === step ? "now" : ""}" ${i === step ? 'aria-current="step"' : ""}>
     <span class="dot">${i < step ? "✓" : i + 1}</span><span><b>${s.name}</b>${s.gate ? `<span class="gate">${i < step ? "Approved" : s.gate}</span>` : `<small>No gate: goes straight on</small>`}</span></li>`).join("");
   const W = document.getElementById("work"), D = document.getElementById("decide");
   if (step >= STEPS.length) {
-    W.innerHTML = `<div class="done-card"><h2>Benchmark finished</h2><p>Six steps, five decisions, and every finding tied to its evidence. The agents did the legwork; you made every call.</p></div>`;
+    W.innerHTML = `<div class="done-card"><h2>Benchmark finished</h2><p>Six steps, five decisions, and every finding tied to its evidence.</p><p><a class="btn primary" href="#results" style="display:inline-block;text-decoration:none">See the results</a></p></div>`;
     D.innerHTML = `<p class="label">Your decision</p><div class="state ok">All gates approved.</div><button class="btn" id="again">Start again</button>`;
     document.getElementById("again").onclick = () => { step = 0; revised = false; answers = {}; render(); };
     return;
   }
   if (busy) { W.innerHTML = `<div class="working"><span class="spin"></span>The agent is working on step ${step + 1}…</div>`; D.innerHTML = `<p class="label">Your decision</p><p class="hint">Nothing to decide while the agent works.</p>`; return; }
   W.innerHTML = work(step);
+  const pk = document.getElementById("peek"); if (pk) pk.onclick = () => { location.hash = "results"; };
   const d = DECIDE[step];
   const need = d.qs.length && !d.qs.every((_, k) => answers[step + "-" + k]);
   D.innerHTML = `<p class="label">Your decision</p>
@@ -193,17 +322,17 @@ function render() {
       ${d.changes && !revised ? `<button class="btn" id="changes">Request changes</button>` : ""}
     </div>
     ${need ? `<p class="hint">Answer the question to approve.</p>` : ""}
-    ${d.changes && !revised ? `<p class="hint">Tip: the reliability row has no source. Try Request changes.</p>` : ""}`;
+    ${d.changes && !revised ? `<p class="hint">Tip: the local payment row has no source. Try Request changes.</p>` : ""}`;
   D.querySelectorAll(".opt").forEach(b => b.onclick = () => { answers[b.dataset.k] = b.dataset.v; render(); });
   document.getElementById("approve").onclick = () => {
-    const a = answers[step + "-0"];
-    if (step === 1 && a === "Not yet" && !revised) return requestChanges();
+    if (step === 1 && answers["1-0"] === "Not yet" && !revised) return requestChanges();
     advance();
   };
   const c = document.getElementById("changes"); if (c) c.onclick = requestChanges;
 }
 function requestChanges() { busy = true; render(); setTimeout(() => { busy = false; revised = true; delete answers["1-0"]; render(); }, 1400); }
 function advance() { step++; if (step >= STEPS.length) return render(); busy = true; render(); setTimeout(() => { busy = false; render(); }, 1400); }
+showView();
 render();
 </script>
 </body>
