@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bekal Benchmark Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a research desk. Left rail = the flow with its approval gates; centre = what the agent produced; right = your decision card. */
+:root{
+  --bg:#f5f6f2; --panel:#ffffff; --ink:#1d2321; --muted:#5d6763; --line:#dde2dc;
+  --accent:#0f7a6c; --accent-soft:#e1f2ee; --gate:#b7791f; --gate-soft:#fbf0dc;
+  --good:#2f7d32; --good-soft:#e6f3e6; --warn:#a15c00; --warn-soft:#fdf0dc; --bad:#b3261e; --bad-soft:#fbe9e7;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141917; --panel:#1c2320; --ink:#e8ede9; --muted:#9aa6a0; --line:#2e3833;
+  --accent:#4cc3b0; --accent-soft:#16332d; --gate:#e0a64a; --gate-soft:#33281a;
+  --good:#7fcf83; --good-soft:#1b2e1c; --warn:#f0b35a; --warn-soft:#33281a; --bad:#f2867d; --bad-soft:#3a1f1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --panel:#1c2320; --ink:#e8ede9; --muted:#9aa6a0; --line:#2e3833;
+  --accent:#4cc3b0; --accent-soft:#16332d; --gate:#e0a64a; --gate-soft:#33281a;
+  --good:#7fcf83; --good-soft:#1b2e1c; --warn:#f0b35a; --warn-soft:#33281a; --bad:#f2867d; --bad-soft:#3a1f1c; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font:700 clamp(22px,3vw,30px)/1.15 var(--f-display);margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:68ch}
+.back{font:600 13px var(--f-body);color:var(--accent);text-decoration:none;margin-left:10px}
+.tag{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}.rail ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.label{font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rail li{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:8px}
+.rail li.now{background:var(--accent-soft)}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--f-mono);border:1.5px solid var(--line);color:var(--muted);margin-top:1px}
+.rail li.done .dot{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.rail li.now .dot{border-color:var(--accent);color:var(--accent)}
+.rail b{display:block;font:600 14px var(--f-display)}
+.rail small{display:block;color:var(--muted);font-size:12.5px}
+.gate{display:inline-block;margin-top:3px;font-size:11.5px;color:var(--gate);background:var(--gate-soft);padding:1px 7px;border-radius:5px}
+.rail li.done .gate{color:var(--good);background:var(--good-soft)}
+.work h2{font:600 20px/1.25 var(--f-display);margin:0 0 4px;text-wrap:balance}
+.who{color:var(--muted);font-size:13px;margin:0 0 14px}
+.work p{margin:0 0 10px;max-width:70ch}
+.work ul,.work ol{margin:0 0 10px;padding-left:20px}
+.tbl{overflow-x:auto;margin:4px 0 12px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.ev{display:inline-block;font:500 11px var(--f-mono);padding:2px 7px;border-radius:5px;white-space:nowrap}
+.ev.ok{color:var(--good);background:var(--good-soft)} .ev.nv{color:var(--warn);background:var(--warn-soft)} .ev.in{color:var(--accent);background:var(--accent-soft)} .ev.bad{color:var(--bad);background:var(--bad-soft)}
+.changed{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.shot{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.shot span{flex:1 1 120px;min-width:0;height:74px;border:1px dashed var(--line);border-radius:8px;display:grid;place-items:center;color:var(--muted);font:500 11px var(--f-mono);text-align:center;padding:4px}
+.working{display:flex;align-items:center;gap:10px;color:var(--muted);padding:30px 0}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.decide .state{font-weight:600;background:var(--gate-soft);color:var(--ink);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.decide .state.ok{background:var(--good-soft)}
+.sum{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}
+.sum ul{margin:6px 0 0;padding-left:18px}
+.q{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.opt{font:500 12.5px var(--f-body);border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.btn{font:600 14px var(--f-body);border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+.done-card{text-align:center;padding:20px 8px}
+.done-card h2{margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Benchmarking with AI agents: try the flow</h1>
+      <p class="sub">A research agent benchmarks competitors for <b>Bekal</b>, a weekly healthy-lunch subscription. You play the research lead: read what the agent produced, answer its questions, and approve each gate.</p>
+    </div>
+    <span class="tag">Fictional data</span><a class="back" href="https://github.com/sarahshafiran/ai-competitive-benchmarking">How it works →</a>
+  </header>
+
+  <div class="grid">
+    <nav class="box rail" aria-label="Benchmark steps">
+      <p class="label">The flow</p>
+      <ol id="rail"></ol>
+    </nav>
+    <main class="box work" id="work" aria-live="polite"></main>
+    <aside class="box decide" id="decide" aria-label="Your decision"></aside>
+  </div>
+</div>
+
+<script>
+const STEPS = [
+  { name: "Brief and framework", gate: "You approve the brief" },
+  { name: "Pilot brand", gate: "Pilot meets the standard" },
+  { name: "Other brands", gate: "You approve each brand" },
+  { name: "Synthesis and storyline", gate: "You approve the storyline" },
+  { name: "Report and deck", gate: null },
+  { name: "Language pass", gate: "You approve the final version" }
+];
+let step = 0, revised = false, busy = false, answers = {};
+
+const ev = (k, t) => `<span class="ev ${k}">${t}</span>`;
+const shots = (...n) => `<div class="shot">${n.map(x => `<span>screenshot: ${x}</span>`).join("")}</div>`;
+
+function work(i) {
+  if (i === 0) return `<h2>Benchmark brief: should Bekal launch in Q2?</h2><p class="who">Drafted by the research agent from your request</p>
+    <ul><li><b>Decision:</b> launch Bekal in Q2 or not, and the starting price per meal.</li>
+    <li><b>Competitors:</b> Alpha Meals, Beta Bites, Gamma Kitchen, plus the status quo: lunch ordered from WhatsApp catering groups.</li>
+    <li><b>Framework:</b> business model, pricing, ordering flow, personalisation, delivery reliability, and what each means for Bekal.</li>
+    <li><b>Evidence rule:</b> every finding is labelled ${ev("ok","Verified")} ${ev("in","Inferred")} or ${ev("nv","Not verifiable")}. A dimension with more than half unverifiable criteria gets no score.</li>
+    <li><b>Standard:</b> match the depth of a professional market research report.</li></ul>`;
+  if (i === 1) return `<h2>Pilot profile: Alpha Meals ${revised ? "(v2)" : "(v1)"}</h2><p class="who">Research agent · one brand, end to end</p>
+    ${shots("pricing page", "menu filters", "checkout, 4 screens")}
+    <div class="tbl"><table><thead><tr><th>Attribute</th><th>Finding</th><th>Evidence</th></tr></thead><tbody>
+    <tr><td>Business model</td><td>Weekly subscription, 5 or 10 meals</td><td>${ev("ok","Verified")}</td></tr>
+    <tr><td>Pricing</td><td>Rp45,000 to Rp55,000 per meal</td><td>${ev("ok","Verified")}</td></tr>
+    <tr><td>Ordering flow</td><td>4 screens from menu to payment; browsing needs no account</td><td>${ev("ok","Verified")}</td></tr>
+    <tr><td>Personalisation</td><td>Calorie and allergy filters; no plan built around a personal goal</td><td>${ev("ok","Verified")}</td></tr>
+    <tr><td>Delivery reliability</td><td class="${revised ? "changed" : ""}">${revised ? "Claims \"on time or free\"; no public data to check it" : "Reliable, almost always on time"}</td><td>${revised ? ev("nv","Not verifiable") : ev("bad","No source")}</td></tr>
+    <tr><td>What it means for Bekal</td><td>The price anchor is set; goal-based meal plans are an open gap</td><td>${ev("in","Insight")}</td></tr>
+    </tbody></table></div>
+    ${revised ? `<p class="hint">Changed after your review: the reliability claim had no source, so it is now marked not verifiable. Every later profile follows the same rule.</p>` : ""}`;
+  if (i === 2) return `<h2>All brands profiled</h2><p class="who">Research agent · one task per brand, run one at a time</p>
+    <div class="tbl"><table><thead><tr><th></th><th>Alpha Meals</th><th>Beta Bites</th><th>Gamma Kitchen</th><th>WhatsApp catering</th></tr></thead><tbody>
+    <tr><td>Price per meal</td><td>Rp45k to 55k</td><td>Rp38k to 42k</td><td>${ev("nv","Not published")}</td><td>Rp25k to 35k</td></tr>
+    <tr><td>Ordering flow</td><td>Strong</td><td>Average</td><td>Strong</td><td>Weak (manual chat)</td></tr>
+    <tr><td>Personalisation</td><td>Average</td><td>Weak</td><td>Strong</td><td>None</td></tr>
+    <tr><td>Delivery reliability</td><td>${ev("nv","Not verifiable")}</td><td>${ev("nv","Not verifiable")}</td><td>${ev("nv","Not verifiable")}</td><td>Varies</td></tr>
+    </tbody></table></div>
+    <p>Delivery reliability gets no score: more than half of its criteria could not be checked from public data. The report says so instead of guessing.</p>`;
+  if (i === 3) return `<h2>Proposed storyline</h2><p class="who">Research agent · before any slide is made</p>
+    <ol><li>Office workers already pay Rp25k to 55k per meal. Price is not the barrier; effort is.</li>
+    <li>Everyone sells menus. Nobody plans meals around a personal goal.</li>
+    <li>Bekal can win with goal-based plans at Rp42k to 48k per meal.</li>
+    <li>Risk: delivery reliability is unproven for everyone, so test it in one pilot area first.</li></ol>
+    <p class="hint">The deck will follow these four points, one section each, with the evidence from the profiles.</p>`;
+  if (i === 4) return `<h2>Report and deck ready</h2><p class="who">Research agent · built from the approved storyline</p>
+    ${shots("deck: 14 slides", "report: 9 pages", "evidence log")}
+    <p>Each section opens with its claim, then the screenshots and sources that support it. Unverifiable findings are listed in a limits section at the end.</p>`;
+  return `<h2>Language pass done</h2><p class="who">Humanizer agent · Bahasa Indonesia</p>
+    <div class="tbl"><table><thead><tr><th>Before</th><th>After</th></tr></thead><tbody>
+    <tr><td>"Dalam rangka meningkatkan efisiensi, Bekal dapat melakukan implementasi rencana makan berbasis tujuan."</td><td>"Bekal bisa menang dengan rencana makan yang disusun sesuai tujuan tiap orang."</td></tr>
+    <tr><td>"Hal ini menunjukkan bahwa harga bukan merupakan suatu hambatan utama."</td><td>"Artinya, harga bukan penghalang utama."</td></tr>
+    </tbody></table></div>`;
+}
+
+const DECIDE = [
+  { sum: ["Brief drafted for the Q2 launch decision.", "3 competitors plus the status quo.", "Evidence labels and the no-score rule are set."],
+    qs: [{ q: "Include the WhatsApp catering groups as the status quo?", o: ["Yes", "No"] }] },
+  { sum: ["Alpha Meals profiled with 3 screenshots.", "Price anchor: Rp45k to 55k per meal.", "Gap found: no goal-based meal plans."],
+    qs: [{ q: "Does this pilot meet the standard for the other brands?", o: ["Yes", "Not yet"] }], changes: true },
+  { sum: ["Beta Bites, Gamma Kitchen and WhatsApp catering profiled, one at a time.", "Gamma Kitchen does not publish prices.", "Delivery reliability is not scored."],
+    qs: [{ q: "Gamma Kitchen's price: estimate it from third-party listings, or leave it as not published?", o: ["Estimate and mark it", "Leave it"] }] },
+  { sum: ["Four-point storyline proposed.", "Main message: win on goal-based plans, not price.", "One risk to test before launch."],
+    qs: [{ q: "Approve this storyline before I build the deck?", o: ["Approve", "Change point 3"] }] },
+  { sum: ["Deck and report built from the storyline.", "Sent to the Humanizer agent for the language pass."], qs: [], auto: true },
+  { sum: ["Indonesian text rewritten to read naturally.", "Meaning and numbers unchanged."],
+    qs: [{ q: "Approve the final version?", o: ["Approve", "One more pass"] }] }
+];
+
+function render() {
+  document.getElementById("rail").innerHTML = STEPS.map((s, i) => `<li class="${i < step ? "done" : i === step ? "now" : ""}" ${i === step ? 'aria-current="step"' : ""}>
+    <span class="dot">${i < step ? "✓" : i + 1}</span><span><b>${s.name}</b>${s.gate ? `<span class="gate">${i < step ? "Approved" : s.gate}</span>` : `<small>No gate: goes straight on</small>`}</span></li>`).join("");
+  const W = document.getElementById("work"), D = document.getElementById("decide");
+  if (step >= STEPS.length) {
+    W.innerHTML = `<div class="done-card"><h2>Benchmark finished</h2><p>Six steps, five decisions, and every finding tied to its evidence. The agents did the legwork; you made every call.</p></div>`;
+    D.innerHTML = `<p class="label">Your decision</p><div class="state ok">All gates approved.</div><button class="btn" id="again">Start again</button>`;
+    document.getElementById("again").onclick = () => { step = 0; revised = false; answers = {}; render(); };
+    return;
+  }
+  if (busy) { W.innerHTML = `<div class="working"><span class="spin"></span>The agent is working on step ${step + 1}…</div>`; D.innerHTML = `<p class="label">Your decision</p><p class="hint">Nothing to decide while the agent works.</p>`; return; }
+  W.innerHTML = work(step);
+  const d = DECIDE[step];
+  const need = d.qs.length && !d.qs.every((_, k) => answers[step + "-" + k]);
+  D.innerHTML = `<p class="label">Your decision</p>
+    <div class="state">${d.auto ? "Done. Moving on to the language pass." : "Done and waiting for your review."}</div>
+    <div class="sum"><b>Summary</b><ul>${d.sum.map(s => `<li>${s}</li>`).join("")}</ul></div>
+    ${d.qs.map((q, k) => `<div class="q">${q.q}<div class="opts">${q.o.map(o => `<button class="opt" data-k="${step}-${k}" data-v="${o}" aria-pressed="${answers[step + "-" + k] === o}">${o}</button>`).join("")}</div></div>`).join("")}
+    <div class="acts">
+      <button class="btn primary" id="approve" ${need ? "disabled" : ""}>${d.auto ? "Continue" : "Approve"}</button>
+      ${d.changes && !revised ? `<button class="btn" id="changes">Request changes</button>` : ""}
+    </div>
+    ${need ? `<p class="hint">Answer the question to approve.</p>` : ""}
+    ${d.changes && !revised ? `<p class="hint">Tip: the reliability row has no source. Try Request changes.</p>` : ""}`;
+  D.querySelectorAll(".opt").forEach(b => b.onclick = () => { answers[b.dataset.k] = b.dataset.v; render(); });
+  document.getElementById("approve").onclick = () => {
+    const a = answers[step + "-0"];
+    if (step === 1 && a === "Not yet" && !revised) return requestChanges();
+    advance();
+  };
+  const c = document.getElementById("changes"); if (c) c.onclick = requestChanges;
+}
+function requestChanges() { busy = true; render(); setTimeout(() => { busy = false; revised = true; delete answers["1-0"]; render(); }, 1400); }
+function advance() { step++; if (step >= STEPS.length) return render(); busy = true; render(); setTimeout(() => { busy = false; render(); }, 1400); }
+render();
+</script>
+</body>
+</html>
